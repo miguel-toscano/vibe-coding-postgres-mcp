@@ -4,9 +4,9 @@ from google import genai
 from google.genai import types
 
 def generate_images(csv_path, city):
-    # Initialize the GenAI client with Vertex AI enabled
+    # Initialize the GenAI client for Gemini platform on the global endpoint
     # It will automatically detect your active project and credentials
-    client = genai.Client(vertexai=True)
+    client = genai.Client(enterprise=True, location="global")
     
     with open(csv_path, mode='r', encoding='utf-8') as file:
         reader = csv.DictReader(file)
@@ -26,19 +26,25 @@ def generate_images(csv_path, city):
                 
             print(f"Generating image for {name}...")
             try:
-                result = client.models.generate_images(
-                    model='imagen-3.0-generate-002',
-                    prompt=prompt,
-                    config=types.GenerateImagesConfig(
-                        number_of_images=1,
-                        output_mime_type="image/jpeg",
-                        aspect_ratio="4:3",
-                    )
+                result = client.models.generate_content(
+                    model='gemini-nano-banana-3',
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_modalities=["IMAGE"],
+                        image_config=types.ImageConfig(
+                            aspect_ratio="4:3",
+                            image_output_options=types.ImageConfigImageOutputOptions(
+                                mime_type="image/jpeg"
+                            ),
+                        ),
+                    ),
                 )
-                
-                for generated_image in result.generated_images:
-                    with open(output_path, 'wb') as f:
-                        f.write(generated_image.image.image_bytes)
+
+                for part in result.candidates[0].content.parts:
+                    if part.inline_data is not None and not part.thought:
+                        with open(output_path, 'wb') as f:
+                            f.write(part.inline_data.data)
+                        break
                 print(f"Saved to {output_path}")
             except Exception as e:
                 print(f"Failed to generate image for {name}: {e}")
