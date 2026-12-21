@@ -5,7 +5,7 @@ In this codelab, you will learn how to build a modern, AI-powered restaurant sea
 You will start with a static Next.js frontend running on Google Cloud Run. Using an Agentic IDE (like Antigravity) connected directly to the **AlloyDB** Public IP via the official **AlloyDB MCP Server**, you will instruct the AI agent to:
 1. Ingest a raw CSV dataset of Berlin restaurants.
 2. Wire the Next.js frontend to the live database (Keyword Search).
-3. Upgrade the search to use **Semantic Vector Search** (using Vertex AI embeddings in AlloyDB).
+3. Upgrade the search to use **Semantic Vector Search** (using Gemini embeddings in AlloyDB).
 4. Apply production-grade database optimizations (HNSW Vector Index and Partitioning).
 
 ---
@@ -18,7 +18,7 @@ You will start with a static Next.js frontend running on Google Cloud Run. Using
 - **Database**: **AlloyDB** running in your VPC, configured with **both Private IP** (for Cloud Run) and **Public IP** with SSL (for local IDE access).
 - **Assets**: Restaurant images hosted in a public Google Cloud Storage (GCS) bucket.
 - **AI Agent Connection**: Local IDE (Antigravity) connected directly to the AlloyDB Public IP via the **Postgres MCP** server (secured with SSL).
-- **AI Integrations**: AlloyDB integrated with **Vertex AI** for in-database vector embedding generation.
+- **AI Integrations**: AlloyDB integrated with **Gemini** for in-database vector embedding generation (`gemini-embedding-001`).
 
 ---
 
@@ -46,7 +46,7 @@ Before starting the vibe-coding cycle, you must set up your local environment an
 3. **Clone the Repository**:
    Clone this repository to your local machine and navigate into the project directory:
    ```bash
-   git clone https://github.com/mtoscano84/vibe-coding-postgres-mcp.git
+   git clone https://github.com/miguel-toscano/vibe-coding-postgres-mcp.git
    cd vibe-coding-postgres-mcp
    ```
 
@@ -182,7 +182,7 @@ Now, we want to allow users to search by describing the "vibe" (e.g., *"cozy pla
 * **Prompt**:
   > Upgrade our database to support Semantic Vector Search on the `restaurants` table based on the `description` column. Then, update our frontend search query to use vector similarity search. Execute embedding generation quietly without printing embedding vectors or SQL progress logs to chat.
 * **Verification**:
-  - The agent will use its custom skill to enable `vector` and `google_ml_integration`, register the Vertex AI embedding model, create the `embedding` column, generate the embeddings in-database, and update the query in `page.tsx` to use the cosine distance operator (`<=>`).
+  - The agent will use its custom skill to enable `vector` and `google_ml_integration`, create the `embedding` column (`halfvec(3072)`), generate the `gemini-embedding-001` embeddings in-database, and update the query in `page.tsx` to use the cosine distance operator (`<=>`).
   - Redeploy the application to Cloud Run to apply the semantic search changes:
     ```bash
     gcloud run deploy berlin-gastronomy-guide \

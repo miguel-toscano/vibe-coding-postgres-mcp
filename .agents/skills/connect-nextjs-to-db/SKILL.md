@@ -8,7 +8,7 @@ description: Transforms a static Next.js frontend into a live application by gen
 You are an expert Full-Stack Engineer. Your task is to replace mock static data with live database data in a Next.js application.
 
 **Expected Parameters from User:**
-- `table_name`: The database table to query (e.g., 'restaurantes').
+- `table_name`: The database table to query (e.g., 'restaurants').
 - `search_columns`: Array of columns to use for ILIKE text search (e.g., ['name', 'neighborhood', 'description']).
 - `connection_string`: The DB URL (e.g., 'postgresql://postgres:supersecret@localhost:5432/restguidedb').
 
